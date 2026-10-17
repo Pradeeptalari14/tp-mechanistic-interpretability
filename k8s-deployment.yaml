@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sae-steering-gateway
+  labels:
+    app: sae-steering-gateway
+    domain: superintelligence-alignment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sae-steering-gateway
+  template:
+    metadata:
+      labels:
+        app: sae-steering-gateway
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+      containers:
+        - name: sae-engine
+          image: ghcr.io/pradeeptalari14/tp-mechanistic-interpretability:latest
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+            limits:
+              cpu: "4"
+              memory: "8Gi"
+          readinessProbe:
+            exec:
+              command: ["python", "-c", "import sys; sys.exit(0)"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sae-steering-service
+spec:
+  selector:
+    app: sae-steering-gateway
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080

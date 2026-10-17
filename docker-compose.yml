@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  mechanistic-interpretability:
+    build: .
+    image: ghcr.io/pradeeptalari14/tp-mechanistic-interpretability:latest
+    container_name: tp-mechanistic-interpretability
+    restart: unless-stopped
+    environment:
+      - LOG_LEVEL=INFO
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
